@@ -274,7 +274,10 @@ async function readyStatusEffects(enabled) {
     let collection = foundry.ui.effects.collection;
     if (!collection) return;
     let added = await addStatusEffects(collection);
-    if (added) await game.settings.set('side-effects', 'statusEffectsAdded', true);
+    if (added) {
+        await game.settings.set('side-effects', 'statusEffectsAdded', true);
+        Hooks.callAll('sideEffectsStatusEffectsAdded');
+    }
     let documents = await collection.getDocuments();
     if (!documents) return;
     let blacklistedStatusEffects = game.settings.get('side-effects', 'blacklistedStatusEffects');
@@ -310,7 +313,12 @@ async function addStatusEffects(collection) {
         if (effect.flags) effect.flags['side-effects'] = {statusId: effect.id};
         else effect.flags = {'side-effects': {statusId: effect.id}};
         if (effect.reference) effect.description = `@Embed[${effect.reference} inline]`;
-        await collection.documentClass.create(effect, {pack: collection.collection});
+        effect.statuses = (effect.statuses ?? []).concat(['sideeffects']);
+        let doc = await collection.documentClass.create(effect, {pack: collection.collection});
+        Hooks.once('sideEffectsStatusEffectsAdded', () => {
+            doc.statuses.delete('sideeffects');
+            doc.update({statuses: doc.statuses});
+        });
     }));
 }
 function registerCustomStatusEffects(statusDocuments) {

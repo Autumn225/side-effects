@@ -155,7 +155,7 @@ const settingsData = {
     },
     blacklistedStatusEffects: {
         type: Array,
-        default: ['Exhaustion']
+        default: ['Exhaustion', 'Invisible (until it attacks, casts a spell or deals damage)']
     }
 };
 const menusData = {
